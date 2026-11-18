@@ -1,74 +1,91 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { Navbar } from "../components/Navbar";
-import { ThemeContext } from "../context/ThemeContext";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { Navbar } from "../shared/components/Navbar";
+import { ThemeProvider } from "../shared/providers/ThemeProvider";
 import { describe, it, expect, vi } from "vitest";
+import { Character } from "../shared/types/api.types";
+
+const dummyFavorites: Character[] = [
+  {
+    id: 1,
+    name: "Rick Sanchez",
+    status: "Alive",
+    species: "Human",
+    type: "",
+    gender: "Male",
+    origin: { name: "Earth (C-137)", url: "https://rickandmortyapi.com/api/location/1" },
+    location: { name: "Citadel of Ricks", url: "https://rickandmortyapi.com/api/location/3" },
+    image: "https://rickandmortyapi.com/api/character/avatar/1.jpeg",
+    episode: ["https://rickandmortyapi.com/api/episode/1"],
+    url: "https://rickandmortyapi.com/api/character/1",
+    created: "2017-11-04T18:48:46.250Z",
+  },
+];
 
 describe("Navbar Component", () => {
-  it("renders children correctly", () => {
+  it("renders brand, search input, and results count", () => {
+    const onSearchChange = vi.fn();
     render(
-      <ThemeContext.Provider value={{ theme: "dark", toggleTheme: vi.fn() }}>
-        <Navbar>
-          <div>Child Component</div>
-        </Navbar>
-      </ThemeContext.Provider>,
+      <ThemeProvider>
+        <Navbar
+          searchQuery="Rick"
+          onSearchChange={onSearchChange}
+          favorites={[]}
+          onRemoveFavorite={vi.fn()}
+          resultsCount={42}
+        />
+      </ThemeProvider>
     );
-    expect(screen.getByText("Child Component")).toBeInTheDocument();
+
+    expect(screen.getByText("Rick & Morty")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Rick")).toBeInTheDocument();
+    expect(screen.getByText(/42 characters found/i)).toBeInTheDocument();
   });
 
-  it("calls toggleTheme when the theme button is clicked", () => {
-    const toggleTheme = vi.fn();
+  it("calls onSearchChange when typing in the search bar", async () => {
+    const onSearchChange = vi.fn();
     render(
-      <ThemeContext.Provider value={{ theme: "dark", toggleTheme }}>
-        <Navbar>
-          <div>Child Component</div>
-        </Navbar>
-      </ThemeContext.Provider>,
+      <ThemeProvider>
+        <Navbar
+          searchQuery=""
+          onSearchChange={onSearchChange}
+          favorites={[]}
+          onRemoveFavorite={vi.fn()}
+          resultsCount={0}
+        />
+      </ThemeProvider>
     );
-    const themeButton = screen.getByRole("button", { name: /toggle theme/i });
-    fireEvent.click(themeButton);
-    expect(toggleTheme).toHaveBeenCalled();
-  });
-});
 
-describe("Search Component", () => {
-  it("renders input with given value and updates on change", () => {
-    const setQuery = vi.fn();
-    render(<Search query="test" setQuery={setQuery} />);
-    const input = screen.getByPlaceholderText(/search/i);
-    expect(input).toHaveValue("test");
-    fireEvent.change(input, { target: { value: "new query" } });
-    expect(setQuery).toHaveBeenCalledWith("new query");
-  });
-});
+    const input = screen.getByPlaceholderText(/search characters/i);
+    fireEvent.change(input, { target: { value: "Morty" } });
 
-describe("SearchResult Component", () => {
-  it("displays the correct number of results", () => {
-    render(<SearchResult numOfResult={5} />);
-    expect(screen.getByText(/found 5 characters/i)).toBeInTheDocument();
-  });
-});
-
-describe("Favorites Component", () => {
-  const dummyFavorites = [
-    {
-      id: 1,
-      name: "Rick",
-      status: "Alive",
-      species: "Human",
-      gender: "Male",
-      image: "rick.png",
-    },
-  ];
-
-  it("renders favorite count badge", () => {
-    render(<Favorites favorite={dummyFavorites} onDeleteFavorite={vi.fn()} />);
-    expect(screen.getByText("1")).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(onSearchChange).toHaveBeenCalledWith("Morty");
+      },
+      { timeout: 1000 }
+    );
   });
 
-  it("opens modal when heart button is clicked", () => {
-    render(<Favorites favorite={dummyFavorites} onDeleteFavorite={vi.fn()} />);
-    const heartButton = screen.getByRole("button", { name: /show favorites/i });
-    fireEvent.click(heartButton);
-    expect(screen.getByText(/list of favorites/i)).toBeInTheDocument();
+  it("renders favorite count and opens favorites modal on click", () => {
+    render(
+      <ThemeProvider>
+        <Navbar
+          searchQuery=""
+          onSearchChange={vi.fn()}
+          favorites={dummyFavorites}
+          onRemoveFavorite={vi.fn()}
+          resultsCount={1}
+        />
+      </ThemeProvider>
+    );
+
+    const countBadges = screen.getAllByText("1");
+    expect(countBadges.length).toBeGreaterThan(0);
+
+    const favButtons = screen.getAllByRole("button", { name: /show favorites/i });
+    fireEvent.click(favButtons[0]);
+
+    expect(screen.getByText(/Favorites \(1\)/i)).toBeInTheDocument();
+    expect(screen.getByText("Rick Sanchez")).toBeInTheDocument();
   });
 });

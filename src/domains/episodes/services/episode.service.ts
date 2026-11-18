@@ -115,11 +115,11 @@ export class EpisodeService {
         .map(([season, episodes]) => ({
           season,
           episodeCount: episodes.length,
-          episodes: episodes.toSorted((a, b) =>
+          episodes: [...episodes].sort((a: Episode, b: Episode) =>
             a.episode.localeCompare(b.episode),
           ),
         }))
-        .toSorted((a, b) => a.season - b.season);
+        .sort((a, b) => a.season - b.season);
     } catch (error) {
       console.error("Error fetching seasons summary:", error);
 

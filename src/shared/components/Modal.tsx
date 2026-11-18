@@ -5,11 +5,22 @@ import { ModalProps } from "../types/ui.types";
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
+  open,
   onClose,
   title,
   children,
+  size = "md",
   className = "",
 }) => {
+  const isModalOpen = Boolean(isOpen ?? open);
+
+  const sizeClasses = {
+    sm: "max-w-md",
+    md: "max-w-lg",
+    lg: "max-w-2xl",
+    xl: "max-w-4xl",
+  };
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -17,7 +28,7 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
 
-    if (isOpen) {
+    if (isModalOpen) {
       document.addEventListener("keydown", handleEscape);
       document.body.style.overflow = "hidden";
     }
@@ -26,11 +37,11 @@ export const Modal: React.FC<ModalProps> = ({
       document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "unset";
     };
-  }, [isOpen, onClose]);
+  }, [isModalOpen, onClose]);
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {isModalOpen && (
         <>
           <motion.div
             initial={{ opacity: 0 }}
@@ -52,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
               transition={{ type: "spring", duration: 0.3 }}
               className={`
                 bg-white dark:bg-gray-800 rounded-xl shadow-2xl 
-                w-full max-w-lg max-h-[90vh] overflow-hidden
+                w-full ${sizeClasses[size] || sizeClasses.md} max-h-[90vh] overflow-hidden
                 ${className}
               `}
               onClick={(e) => e.stopPropagation()}>

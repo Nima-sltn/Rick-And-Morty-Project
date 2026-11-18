@@ -19,9 +19,11 @@ export interface BaseComponentProps {
 }
 
 export interface ModalProps extends BaseComponentProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  open?: boolean;
   onClose: () => void;
   title?: string;
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 export interface SkeletonProps {

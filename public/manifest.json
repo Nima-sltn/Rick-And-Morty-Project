@@ -1,0 +1,18 @@
+{
+  "name": "Rick and Morty Multiverse Explorer",
+  "short_name": "Rick&Morty",
+  "description": "Explore characters, locations, and episodes across the Rick and Morty multiverse with sound effects and character comparison.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["entertainment", "utilities"]
+}

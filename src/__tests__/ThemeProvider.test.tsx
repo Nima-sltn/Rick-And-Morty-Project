@@ -1,27 +1,31 @@
-import { useContext } from "react";
-import { render } from "@testing-library/react";
-import { ThemeProvider, ThemeContext } from "../context/ThemeContext";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { ThemeProvider, useTheme } from "../shared/providers/ThemeProvider";
 import { describe, it, expect } from "vitest";
 
+const TestConsumer = () => {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <div>
+      <span data-testid="theme-value">{theme}</span>
+      <button onClick={toggleTheme}>Toggle</button>
+    </div>
+  );
+};
+
 describe("ThemeProvider", () => {
-  it("provides default theme and toggleTheme function", () => {
-    let receivedContext: any = null;
-
-    const Consumer = () => {
-      receivedContext = useContext(ThemeContext);
-      return null;
-    };
-
+  it("provides default theme and allows toggling", () => {
     render(
-      <ThemeProvider>
-        <Consumer />
-      </ThemeProvider>,
+      <ThemeProvider defaultTheme="dark">
+        <TestConsumer />
+      </ThemeProvider>
     );
 
-    // Ensure context is set before making assertions
-    expect(receivedContext).not.toBeNull();
-    expect(receivedContext).toBeDefined();
-    expect(receivedContext!.theme).toBeDefined();
-    expect(typeof receivedContext!.toggleTheme).toBe("function");
+    const themeSpan = screen.getByTestId("theme-value");
+    expect(themeSpan.textContent).toBe("dark");
+
+    const toggleButton = screen.getByRole("button", { name: /toggle/i });
+    fireEvent.click(toggleButton);
+
+    expect(themeSpan.textContent).toBe("light");
   });
 });

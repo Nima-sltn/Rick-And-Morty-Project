@@ -14,7 +14,7 @@ test.describe("Character Search", () => {
 
     // Check that multiple characters are displayed
     const characterCards = page.locator('[data-testid="character-card"]');
-    await expect(characterCards).toHaveCount(5); // API returns 5 characters per page by default
+    await expect(characterCards).toHaveCount(20); // Rick & Morty API returns 20 characters per page by default
   });
 
   test("should search for characters", async ({ page }) => {

@@ -1,380 +1,184 @@
-# Architecture Documentation
+# Comprehensive Architecture Documentation
 
 ## Overview
 
-The Rick and Morty Explorer follows a **Domain-Driven Design (DDD)** approach with modern React patterns to create a scalable, maintainable, and performant application.
+The Rick and Morty Explorer follows a strict **Domain-Driven Design (DDD)** approach combined with modern React patterns to deliver a scalable, resilient, and enterprise-grade frontend application.
 
-## 🏛️ High-Level Architecture
+---
+
+## 🏛️ High-Level Layered Architecture
 
 ```mermaid
 graph TB
-    UI[User Interface Layer]
-    Domain[Domain Layer]
-    Service[Service Layer]
+    UI[Presentation / UI Layer]
+    State[Application State Layer]
+    Domain[Domain Business Layer]
+    Infrastructure[Infrastructure Layer]
     Data[Data Layer]
 
-    UI --> Domain
-    Domain --> Service
-    Service --> Data
+    UI --> State
+    State --> Domain
+    Domain --> Infrastructure
+    Infrastructure --> Data
 
     subgraph "UI Layer"
-        Components[React Components]
-        Hooks[Custom Hooks]
-        Context[Context Providers]
+        Components[React 18 Components]
+        Views[Character, Episode & Location Views]
+        CommandPalette[Spotlight Command Palette]
+        Modals[Accessible Modal Dialogs]
+    end
+
+    subgraph "Application State Layer"
+        ZustandStore[Zustand Store<br/>Filters, Audio, Comparison, Searches]
+        ReactQuery[React Query v5<br/>Server State Caching & Deduplication]
     end
 
     subgraph "Domain Layer"
-        Characters[Characters Domain]
-        Episodes[Episodes Domain]
-        Locations[Locations Domain]
+        Characters[Character Domain<br/>Hooks, Services, Types]
+        Episodes[Episode Domain<br/>Hooks, Services, Types]
+        Locations[Location Domain<br/>Hooks, Services, Types]
     end
 
-    subgraph "Service Layer"
-        API[API Services]
-        Cache[React Query Cache]
-        Storage[Local Storage]
+    subgraph "Infrastructure Layer"
+        AxiosService[Axios Client with Interceptors]
+        WebAudio[Procedural Web Audio Engine]
+        ServiceWorker[PWA Service Worker Cache]
+        StorageUtil[Safe LocalStorage Adapter]
     end
 
     subgraph "Data Layer"
-        RickMortyAPI[Rick & Morty API]
-        LocalStorage[Browser Storage]
+        RickMortyAPI[Rick & Morty REST API]
+        BrowserStorage[Browser IndexedDB / Cache / LocalStorage]
     end
 ```
 
-## 📁 Folder Structure
+---
 
-### Domain-Driven Organization
+## 📁 Clean Domain-Driven Directory Layout
 
 ```
 src/
-├── domains/                    # Business domains
-│   ├── characters/            # Character domain
-│   │   ├── components/        # Character-specific components
-│   │   │   ├── CharacterCard.tsx
-│   │   │   ├── CharacterList.tsx
-│   │   │   └── CharacterDetail.tsx
-│   │   ├── hooks/            # Character-related hooks
-│   │   │   └── useCharacters.ts
-│   │   ├── services/         # Character API services
-│   │   │   └── character.service.ts
-│   │   └── types/            # Character-specific types
-│   ├── episodes/             # Episode domain
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   └── services/
-│   └── locations/            # Location domain (future)
-├── shared/                   # Shared utilities and components
-│   ├── components/          # Reusable UI components
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── LoadingSpinner.tsx
-│   │   ├── Skeleton.tsx
-│   │   └── Modal.tsx
-│   ├── hooks/              # Shared hooks
-│   │   ├── useLocalStorage.ts
-│   │   ├── useDebounce.ts
-│   │   └── useOptimisticUpdate.ts
-│   ├── services/           # Core services
-│   │   └── api.service.ts
-│   ├── types/              # TypeScript definitions
-│   │   ├── api.types.ts
-│   │   └── ui.types.ts
-│   ├── utils/              # Utility functions
-│   │   ├── format.utils.ts
-│   │   └── storage.utils.ts
-│   └── providers/          # Context providers
-│       ├── QueryProvider.tsx
-│       └── ThemeProvider.tsx
-└── components/             # Legacy components (being migrated)
+├── domains/                         # Business Domain Modules
+│   ├── characters/                 # Character Bounded Context
+│   │   ├── components/             # CharacterCard, CharacterDetail, CharacterList, CharacterCompareModal
+│   │   ├── hooks/                  # useCharacters, useInfiniteCharacters, useCharacter
+│   │   ├── services/               # character.service.ts
+│   │   └── index.ts                # Public Domain Barrel Export
+│   ├── episodes/                   # Episode Bounded Context
+│   │   ├── components/             # EpisodeList
+│   │   ├── hooks/                  # useEpisodes, useEpisode
+│   │   ├── services/               # episode.service.ts
+│   │   └── index.ts                # Public Domain Barrel Export
+│   └── locations/                  # Location Bounded Context
+│       ├── components/             # LocationDetailModal
+│       ├── hooks/                  # useLocations, useLocation
+│       ├── services/               # location.service.ts
+│       ├── types/                  # location.types.ts
+│       └── index.ts                # Public Domain Barrel Export
+├── shared/                         # Shared Kernel & Cross-Cutting Infrastructure
+│   ├── components/                 # Atomic UI (Navbar, SearchBar, FilterBar, Modal, Skeleton, PortalAnimation, ErrorBoundary)
+│   ├── hooks/                      # Generic hooks (useLocalStorage, useDebounce, useI18n, useInfiniteQuery, useOptimisticUpdate)
+│   ├── i18n/                       # Type-safe translations (English, Spanish)
+│   ├── providers/                  # QueryProvider (React Query v5), ThemeProvider (Dark/Light)
+│   ├── services/                   # api.service.ts (Axios HTTP client)
+│   ├── stores/                     # useAppStore.ts (Zustand Global State)
+│   ├── types/                      # api.types.ts, ui.types.ts
+│   ├── utils/                      # sound.utils.ts (Web Audio), storage.utils.ts, format.utils.ts
+│   └── index.ts                    # Shared Barrel Export
+├── App.tsx                         # Master App Layout & State Wiring
+└── main.tsx                        # Bootstrap & PWA Service Worker Registration
 ```
 
-## 🔄 Data Flow
+---
 
-### 1. Component → Hook → Service → API
+## 🔄 State Management Architecture
 
-```typescript
-// Component requests data
-const { data, isLoading } = useCharacters({ name: "Rick" });
-
-// Hook manages React Query
-export function useCharacters(filters: SearchFilters) {
-  return useQuery({
-    queryKey: characterKeys.list(filters),
-    queryFn: () => characterService.getCharacters(filters),
-  });
-}
-
-// Service handles API calls
-export class CharacterService {
-  async getCharacters(filters: SearchFilters) {
-    return apiService.get<ApiResponse<Character>>("/character", filters);
-  }
-}
-
-// API service manages HTTP requests
-export class ApiService {
-  async get<T>(endpoint: string, params?: any): Promise<T> {
-    const response = await this.client.get(endpoint, { params });
-    return response.data;
-  }
-}
-```
-
-### 2. Error Handling Flow
+The architecture maintains a strict separation between **Server State** and **Client/UI State**:
 
 ```mermaid
-graph LR
-    API[API Error] --> Service[Service Layer]
-    Service --> Hook[React Query]
-    Hook --> Component[Component]
-    Component --> ErrorBoundary[Error Boundary]
-    ErrorBoundary --> FallbackUI[Fallback UI]
+flowchart TD
+    UserAction[User Interacts with UI] --> StateDecision{State Classification}
+    
+    StateDecision -->|Client / Session State| Zustand[Zustand Global Store]
+    StateDecision -->|Server / Remote State| ReactQuery[React Query v5 Cache]
+
+    Zustand -->|Sound Settings| SoundEngine[Web Audio FX Engine]
+    Zustand -->|Filters & Comparison| UIUpdate[Instant UI Re-render]
+    Zustand -->|Recent Searches| LocalStorage[(LocalStorage)]
+
+    ReactQuery -->|Stale While Revalidate| CacheCheck{In Cache & Fresh?}
+    CacheCheck -->|Yes| ImmediateData[Serve Instant Cache]
+    CacheCheck -->|No / Stale| FetchService[Call Domain Service]
+    FetchService --> AxiosClient[Axios API Client]
+    AxiosClient --> RemoteAPI[Rick & Morty API]
+    RemoteAPI --> UpdateCache[Update React Query Cache]
 ```
 
-## 🎯 Design Patterns
+### 1. Server State: React Query v5
+- **Deduplication**: Simultaneous requests for identical character IDs share a single HTTP request.
+- **Stale Time**: 5 minutes default; character details cached for 10 minutes.
+- **Garbage Collection**: 10 minutes inactive cache retention.
+- **Query Key Factories**:
+  ```typescript
+  export const characterKeys = {
+    all: ["characters"] as const,
+    lists: () => [...characterKeys.all, "list"] as const,
+    list: (filters: SearchFilters) => [...characterKeys.lists(), filters] as const,
+    details: () => [...characterKeys.all, "detail"] as const,
+    detail: (id: number) => [...characterKeys.details(), id] as const,
+  };
+  ```
 
-### 1. Service Layer Pattern
+### 2. Client State: Zustand with Persistence
+- Manages audio mute state, active facet filters, character comparison slots, and recent searches.
+- Uses partial persistence so only user preferences (sound, recent searches, language) persist to localStorage, keeping transient UI states clean.
 
-**Purpose**: Encapsulate business logic and API interactions
+---
 
-```typescript
-export class CharacterService {
-  private readonly endpoint = "/character";
+## 🛡️ Error Boundary & Resilience Strategy
 
-  async getCharacters(
-    filters: SearchFilters = {}
-  ): Promise<ApiResponse<Character>> {
-    const params = new URLSearchParams();
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Component as React Component
+    participant Hook as useCharacters Hook
+    participant Service as CharacterService
+    participant API as ApiService
+    participant EB as ErrorBoundary Fallback
 
-    if (filters.name) params.append("name", filters.name);
-    if (filters.status) params.append("status", filters.status);
-
-    return apiService.get<ApiResponse<Character>>(
-      `${this.endpoint}?${params.toString()}`
-    );
-  }
-}
+    User->>Component: Mounts or changes filter
+    Component->>Hook: Trigger query
+    Hook->>Service: getCharacters(filters)
+    Service->>API: get("/character", params)
+    alt Network or 5xx Error
+        API-->>Service: Reject with Error(message)
+        Service-->>Hook: Propagate error state
+        Hook-->>Component: isError = true
+        Component->>EB: Render inline fallback or ErrorBoundary UI
+        EB-->>User: Display user-friendly error with retry button
+    else 200 OK
+        API-->>Service: Return parsed JSON
+        Service-->>Hook: Return typed ApiResponse
+        Hook-->>Component: Render characters
+        Component-->>User: Display character cards
+    end
 ```
 
-### 2. Custom Hook Pattern
+---
 
-**Purpose**: Encapsulate stateful logic and side effects
+## 🔊 Procedural Web Audio Engine Architecture
 
-```typescript
-export function useCharacters(filters: SearchFilters = {}) {
-  return useQuery({
-    queryKey: characterKeys.list(filters),
-    queryFn: () => characterService.getCharacters(filters),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-  });
-}
+```mermaid
+flowchart LR
+    Trigger[UI Event: Portal / Favorite / Filter] --> MuteCheck{Sound Enabled?}
+    MuteCheck -->|No| Suppress[Silent Return]
+    MuteCheck -->|Yes| AudioContext[AudioContext API]
+    
+    AudioContext --> Oscillator[OscillatorNode<br/>Sawtooth / Sine / Square]
+    Oscillator --> BiquadFilter[BiquadFilterNode<br/>Resonant Lowpass]
+    BiquadFilter --> GainNode[GainNode<br/>Exponential Volume Envelope]
+    GainNode --> Speakers[AudioDestinationNode (Speakers)]
 ```
 
-### 3. Provider Pattern
-
-**Purpose**: Share state and functionality across components
-
-```typescript
-export const QueryProvider: React.FC<QueryProviderProps> = ({ children }) => {
-  return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      {process.env.NODE_ENV === "development" && (
-        <ReactQueryDevtools initialIsOpen={false} />
-      )}
-    </QueryClientProvider>
-  );
-};
-```
-
-### 4. Error Boundary Pattern
-
-**Purpose**: Graceful error handling and recovery
-
-```typescript
-export const ErrorBoundary: React.FC<ErrorBoundaryProps> = ({
-  children,
-  fallback,
-  onError,
-}) => {
-  return (
-    <ReactErrorBoundary
-      FallbackComponent={fallback || ErrorFallback}
-      onError={onError}
-      onReset={() => window.location.reload()}>
-      {children}
-    </ReactErrorBoundary>
-  );
-};
-```
-
-## 🔧 State Management Strategy
-
-### 1. Server State (React Query)
-
-- API data caching
-- Background updates
-- Optimistic updates
-- Error handling
-
-### 2. Client State (React Hooks)
-
-- UI state (modals, forms)
-- Local preferences
-- Component state
-
-### 3. Persistent State (Local Storage)
-
-- User preferences
-- Favorites
-- Theme selection
-
-## 🚀 Performance Optimizations
-
-### 1. Code Splitting
-
-```typescript
-// Lazy loading components
-const CharacterDetail = React.lazy(() => import("./CharacterDetail"));
-
-// Route-based splitting
-const CharactersPage = React.lazy(() => import("../pages/CharactersPage"));
-```
-
-### 2. Memoization
-
-```typescript
-// Component memoization
-export const CharacterCard = React.memo<CharacterCardProps>(({ character }) => {
-  // Component implementation
-});
-
-// Hook memoization
-const memoizedCharacters = useMemo(() => {
-  return characters.filter((char) => char.status === "Alive");
-}, [characters]);
-```
-
-### 3. Query Optimization
-
-```typescript
-// Prefetching
-const prefetchCharacter = (id: number) => {
-  queryClient.prefetchQuery({
-    queryKey: characterKeys.detail(id),
-    queryFn: () => characterService.getCharacter(id),
-  });
-};
-
-// Infinite queries for pagination
-export function useInfiniteCharacters() {
-  return useInfiniteQuery({
-    queryKey: ["characters", "infinite"],
-    queryFn: ({ pageParam = 1 }) =>
-      characterService.getCharacters({ page: pageParam }),
-    getNextPageParam: (lastPage) =>
-      lastPage.info.next ? lastPage.info.pages + 1 : undefined,
-  });
-}
-```
-
-## 🧪 Testing Architecture
-
-### 1. Unit Testing Strategy
-
-```typescript
-// Component testing
-describe("CharacterCard", () => {
-  it("should display character information", () => {
-    render(<CharacterCard character={mockCharacter} />);
-    expect(screen.getByText(mockCharacter.name)).toBeInTheDocument();
-  });
-});
-
-// Hook testing
-describe("useCharacters", () => {
-  it("should fetch characters", async () => {
-    const { result } = renderHook(() => useCharacters());
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  });
-});
-```
-
-### 2. E2E Testing Strategy
-
-```typescript
-// User journey testing
-test("should search and view character details", async ({ page }) => {
-  await page.goto("/");
-  await page.fill('[data-testid="search-input"]', "Rick");
-  await page.click('[data-testid="character-card"]:first-child');
-  await expect(page.locator('[data-testid="character-detail"]')).toBeVisible();
-});
-```
-
-## 🔐 Security Considerations
-
-### 1. Input Validation
-
-- Sanitize search inputs
-- Validate API responses
-- Type checking with TypeScript
-
-### 2. Error Handling
-
-- Never expose sensitive information in errors
-- Graceful degradation
-- Fallback UI for failed requests
-
-### 3. Content Security Policy
-
-```html
-<meta
-  http-equiv="Content-Security-Policy"
-  content="default-src 'self'; 
-               img-src 'self' https://rickandmortyapi.com; 
-               api-src 'self' https://rickandmortyapi.com;" />
-```
-
-## 📈 Scalability Considerations
-
-### 1. Horizontal Scaling
-
-- Stateless components
-- API-driven architecture
-- CDN for static assets
-
-### 2. Vertical Scaling
-
-- Code splitting
-- Lazy loading
-- Efficient bundling
-
-### 3. Future Extensibility
-
-- Domain-driven structure allows easy addition of new features
-- Service layer abstraction enables API changes
-- Component composition supports UI variations
-
-## 🔄 Migration Strategy
-
-### From Legacy to New Architecture
-
-1. **Phase 1**: Create new domain structure alongside existing code
-2. **Phase 2**: Migrate components one by one
-3. **Phase 3**: Update routing and state management
-4. **Phase 4**: Remove legacy code
-5. **Phase 5**: Optimize and refactor
-
-### Breaking Changes
-
-- Component API changes
-- Hook signature updates
-- Service method modifications
-
-## 📚 Additional Resources
-
-- [React Query Documentation](https://tanstack.com/query/latest)
-- [Domain-Driven Design](https://martinfowler.com/bliki/DomainDrivenDesign.html)
-- [React Architecture Patterns](https://reactpatterns.com/)
-- [TypeScript Best Practices](https://typescript-eslint.io/rules/)
+Zero external media files are downloaded over the network, guaranteeing zero 404s, instant playback, zero bandwidth overhead, and complete offline availability.

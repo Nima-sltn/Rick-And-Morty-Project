@@ -9,14 +9,14 @@ interface SkeletonProps {
   animation?: "pulse" | "wave" | "none";
 }
 
-const Skeleton: React.FC<SkeletonProps> = ({
+export const Skeleton: React.FC<SkeletonProps> = ({
   className = "",
   variant = "text",
   width,
   height,
   animation = "pulse",
 }) => {
-  const baseClasses = "bg-gray-200 dark:bg-gray-700";
+  const baseClasses = "bg-gray-200 dark:bg-gray-700 animate-pulse";
 
   const variantClasses = {
     text: "rounded",
@@ -127,7 +127,7 @@ export const GridSkeleton: React.FC<{
   count?: number;
   columns?: number;
   className?: string;
-}> = ({ count = 12, columns = 4, className = "" }) => (
+}> = ({ count = 12, columns: _columns = 4, className = "" }) => (
   <div
     className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ${className}`}>
     {Array.from({ length: count }, (_, index) => (

@@ -9,20 +9,30 @@ export class StorageError extends Error {
   }
 }
 
-export const storage = {
+export interface IStorage {
+  get<T>(key: string, defaultValue: T): T;
+  get<T>(key: string, defaultValue?: T): T | null;
+  set<T>(key: string, value: T): boolean;
+  remove(key: string): boolean;
+  clear(): boolean;
+  has(key: string): boolean;
+  getUsage(): { used: number; available: number };
+}
+
+export const storage: IStorage = {
   /**
    * Get item from localStorage with type safety
    */
-  get<T>(key: string, defaultValue?: T): T | null {
+  get<T>(key: string, defaultValue?: T): any {
     try {
       const item = localStorage.getItem(key);
       if (item === null) {
-        return defaultValue ?? null;
+        return defaultValue !== undefined ? defaultValue : null;
       }
       return JSON.parse(item) as T;
     } catch (error) {
       console.error(`Error reading from localStorage for key "${key}":`, error);
-      return defaultValue ?? null;
+      return defaultValue !== undefined ? defaultValue : null;
     }
   },
 
@@ -47,16 +57,13 @@ export const storage = {
       localStorage.removeItem(key);
       return true;
     } catch (error) {
-      console.error(
-        `Error removing from localStorage for key "${key}":`,
-        error
-      );
+      console.error(`Error removing from localStorage for key "${key}":`, error);
       return false;
     }
   },
 
   /**
-   * Clear all localStorage data
+   * Clear all items from localStorage
    */
   clear(): boolean {
     try {
@@ -69,14 +76,11 @@ export const storage = {
   },
 
   /**
-   * Check if localStorage is available
+   * Check if an item exists in localStorage
    */
-  isAvailable(): boolean {
+  has(key: string): boolean {
     try {
-      const testKey = "__storage_test__";
-      localStorage.setItem(testKey, "test");
-      localStorage.removeItem(testKey);
-      return true;
+      return localStorage.getItem(key) !== null;
     } catch {
       return false;
     }
@@ -89,8 +93,8 @@ export const storage = {
     let used = 0;
     try {
       for (const key in localStorage) {
-        if (localStorage.hasOwnProperty(key)) {
-          used += localStorage[key].length + key.length;
+        if (Object.prototype.hasOwnProperty.call(localStorage, key)) {
+          used += (localStorage.getItem(key)?.length || 0) + key.length;
         }
       }
     } catch (error) {

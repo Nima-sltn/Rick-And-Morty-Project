@@ -2,11 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rick And Morty</title>
+    <title>Rick and Morty Multiverse Explorer | React & TypeScript</title>
+    
+    <!-- Meta Descriptions & SEO -->
+    <meta
+      name="description"
+      content="A production-grade, domain-driven React application exploring the Rick and Morty multiverse with procedural Web Audio effects, character comparison, and offline caching."
+    />
+    <meta name="theme-color" content="#10b981" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Rick and Morty Multiverse Explorer" />
+    <meta
+      property="og:description"
+      content="High-performance Rick and Morty Explorer built with DDD architecture, Web Audio synthesis, and WCAG 2.1 AA accessibility."
+    />
+    <meta property="og:image" content="/preview-project.gif" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rick and Morty Multiverse Explorer" />
+    <meta
+      name="twitter:description"
+      content="High-performance Rick and Morty Explorer built with DDD architecture and Web Audio synthesis."
+    />
+
+    <!-- DNS Prefetch & Preconnect for API -->
+    <link rel="preconnect" href="https://rickandmortyapi.com" crossorigin />
+    <link rel="dns-prefetch" href="https://rickandmortyapi.com" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Rick and Morty Multiverse Explorer",
+        "applicationCategory": "EntertainmentApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript. Requires HTML5.",
+        "description": "Explore Rick and Morty multiverse characters, locations, and episodes with audio effects and character comparison."
+      }
+    </script>
   </head>
-  <body>
+  <body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 antialiased selection:bg-primary-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
