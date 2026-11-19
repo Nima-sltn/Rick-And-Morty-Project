@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useLayoutEffect, useId, useRef } from "react";
+import { motion } from "framer-motion";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { ModalProps } from "../types/ui.types";
 
@@ -8,11 +8,14 @@ export const Modal: React.FC<ModalProps> = ({
   open,
   onClose,
   title,
+  ariaLabel,
   children,
   size = "md",
   className = "",
 }) => {
   const isModalOpen = Boolean(isOpen ?? open);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   const sizeClasses = {
     sm: "max-w-md",
@@ -21,72 +24,71 @@ export const Modal: React.FC<ModalProps> = ({
     xl: "max-w-4xl",
   };
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    if (isModalOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
+  useLayoutEffect(() => {
+    if (!isModalOpen) return;
+    const dialog = dialogRef.current;
+    const previouslyFocusedElement = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "unset";
+      dialog?.close();
+      if (previouslyFocusedElement instanceof HTMLElement && previouslyFocusedElement.isConnected) {
+        previouslyFocusedElement.focus();
+      }
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isModalOpen, onClose]);
+  }, [isModalOpen]);
+
+  if (!isModalOpen) return null;
 
   return (
-    <AnimatePresence>
-      {isModalOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-          />
+    <dialog
+      ref={dialogRef}
+      className="fixed inset-0 m-0 h-full w-full max-h-none max-w-none bg-transparent p-4 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      aria-label={ariaLabel}
+      aria-labelledby={title ? titleId : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}>
+      <div className="relative z-10 min-h-full flex items-center justify-center pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          transition={{ type: "spring", duration: 0.3 }}
+          className={`
+            pointer-events-auto bg-white dark:bg-gray-800 rounded-xl shadow-2xl
+            w-full ${sizeClasses[size] || sizeClasses.md} max-h-[90vh] overflow-hidden
+            ${className}
+          `}>
+          {title && (
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+              <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-white">
+                {title}
+              </h2>
+              <button
+                onClick={onClose}
+                aria-label="Close modal"
+                className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                <XMarkIcon className="h-5 w-5" />
+              </button>
+            </div>
+          )}
 
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={title ? 'modal-title' : undefined}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ type: "spring", duration: 0.3 }}
-              className={`
-                bg-white dark:bg-gray-800 rounded-xl shadow-2xl 
-                w-full ${sizeClasses[size] || sizeClasses.md} max-h-[90vh] overflow-hidden
-                ${className}
-              `}
-              onClick={(e) => e.stopPropagation()}>
-              {title && (
-                <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
-                  <h2 id="modal-title" className="text-xl font-semibold text-gray-900 dark:text-white">
-                    {title}
-                  </h2>
-                  <button
-                    onClick={onClose}
-                    aria-label="Close modal"
-                    className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
-                    <XMarkIcon className="h-5 w-5" />
-                  </button>
-                </div>
-              )}
-
-              <div className="p-6 overflow-y-auto">{children}</div>
-            </motion.div>
-          </div>
-        </>
-      )}
-    </AnimatePresence>
+          <div className="p-6 overflow-y-auto">{children}</div>
+        </motion.div>
+      </div>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Dismiss modal"
+        onClick={onClose}
+        className="fixed inset-0 h-full w-full cursor-default"
+      />
+    </dialog>
   );
 };
 

@@ -60,7 +60,7 @@ const App: React.FC = () => {
   // Global keyboard shortcuts (Escape to close detail drawer)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && showDetail) {
+      if (e.key === "Escape" && showDetail && !document.querySelector("dialog[open]")) {
         setShowDetail(false);
         setSelectedCharacterId(null);
       }

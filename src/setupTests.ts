@@ -1,6 +1,22 @@
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
 
+// jsdom does not implement native dialog methods.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    configurable: true,
+    value: vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    }),
+  },
+  close: {
+    configurable: true,
+    value: vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    }),
+  },
+});
+
 // In-memory localStorage mock for Node 22 / Vitest jsdom compatibility
 class LocalStorageMock implements Storage {
   private store: Record<string, string> = {};
@@ -14,7 +30,7 @@ class LocalStorageMock implements Storage {
   }
 
   getItem(key: string): string | null {
-    return Object.prototype.hasOwnProperty.call(this.store, key)
+    return Object.hasOwn(this.store, key)
       ? this.store[key]
       : null;
   }

@@ -27,12 +27,12 @@ export const storage: IStorage = {
     try {
       const item = localStorage.getItem(key);
       if (item === null) {
-        return defaultValue !== undefined ? defaultValue : null;
+        return defaultValue ?? null;
       }
       return JSON.parse(item) as T;
     } catch (error) {
       console.error(`Error reading from localStorage for key "${key}":`, error);
-      return defaultValue !== undefined ? defaultValue : null;
+      return defaultValue ?? null;
     }
   },
 
@@ -93,7 +93,7 @@ export const storage: IStorage = {
     let used = 0;
     try {
       for (const key in localStorage) {
-        if (Object.prototype.hasOwnProperty.call(localStorage, key)) {
+        if (Object.hasOwn(localStorage, key)) {
           used += (localStorage.getItem(key)?.length || 0) + key.length;
         }
       }

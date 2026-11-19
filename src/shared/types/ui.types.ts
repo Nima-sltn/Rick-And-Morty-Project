@@ -23,6 +23,7 @@ export interface ModalProps extends BaseComponentProps {
   open?: boolean;
   onClose: () => void;
   title?: string;
+  ariaLabel?: string;
   size?: "sm" | "md" | "lg" | "xl";
 }
 

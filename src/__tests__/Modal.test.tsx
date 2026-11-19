@@ -33,4 +33,25 @@ describe("Modal Component", () => {
     fireEvent.click(closeButton);
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("handles native cancellation and backdrop dismissal", () => {
+    const onClose = vi.fn();
+    render(<Modal open onClose={onClose} title="Test Modal">Content</Modal>);
+    const dialog = screen.getByRole("dialog", { name: "Test Modal" });
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog).toHaveAttribute("open");
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss modal" }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores body scrolling when closed", () => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "auto";
+    const { rerender } = render(<Modal open onClose={vi.fn()}>Content</Modal>);
+    expect(document.body.style.overflow).toBe("hidden");
+    rerender(<Modal open={false} onClose={vi.fn()}>Content</Modal>);
+    expect(document.body.style.overflow).toBe("auto");
+    document.body.style.overflow = previousOverflow;
+  });
 });

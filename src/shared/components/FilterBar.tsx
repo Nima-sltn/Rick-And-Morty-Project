@@ -37,9 +37,8 @@ export const FilterBar: React.FC<{ className?: string }> = ({ className = "" }) 
   const hasActiveFilters = Boolean(filters.status || filters.gender || filters.species);
 
   return (
-    <div
+    <section
       className={`flex flex-wrap items-center gap-3 py-2 px-3 bg-white/70 dark:bg-gray-800/70 backdrop-blur-md rounded-xl border border-gray-200/80 dark:border-gray-700/80 shadow-sm ${className}`}
-      role="region"
       aria-label="Filter characters">
       <div className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
         <AdjustmentsHorizontalIcon className="h-4 w-4" />
@@ -47,7 +46,7 @@ export const FilterBar: React.FC<{ className?: string }> = ({ className = "" }) 
       </div>
 
       {/* Status pills */}
-      <div className="flex items-center space-x-1" role="group" aria-label="Filter by status">
+      <fieldset className="flex items-center space-x-1" aria-label="Filter by status">
         {statuses.map(({ label, value }) => {
           const isActive = filters.status === value;
           return (
@@ -64,12 +63,12 @@ export const FilterBar: React.FC<{ className?: string }> = ({ className = "" }) 
             </button>
           );
         })}
-      </div>
+      </fieldset>
 
       <div className="h-4 w-[1px] bg-gray-300 dark:bg-gray-600 hidden sm:block" />
 
       {/* Gender pills */}
-      <div className="flex items-center space-x-1" role="group" aria-label="Filter by gender">
+      <fieldset className="flex items-center space-x-1" aria-label="Filter by gender">
         {genders.map(({ label, value }) => {
           const isActive = filters.gender === value;
           return (
@@ -86,7 +85,7 @@ export const FilterBar: React.FC<{ className?: string }> = ({ className = "" }) 
             </button>
           );
         })}
-      </div>
+      </fieldset>
 
       {/* Species input */}
       <input
@@ -111,6 +110,6 @@ export const FilterBar: React.FC<{ className?: string }> = ({ className = "" }) 
           <span>{t("resetFilters")}</span>
         </button>
       )}
-    </div>
+    </section>
   );
 };

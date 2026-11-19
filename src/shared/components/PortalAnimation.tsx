@@ -25,18 +25,16 @@ export const PortalAnimation: React.FC<PortalAnimationProps> = ({
       className={`relative flex items-center justify-center select-none ${
         interactive ? "cursor-pointer" : ""
       } ${className}`}
-      style={{ width: size, height: size }}
-      onClick={interactive ? handleClick : undefined}
-      title={interactive ? "Click to open interdimensional portal!" : undefined}
-      role={interactive ? "button" : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onKeyDown={(e) => {
-        if (interactive && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-      aria-label="Interdimensional portal">
+      style={{ width: size, height: size }}>
+      {interactive && (
+        <button
+          type="button"
+          onClick={handleClick}
+          title="Click to open interdimensional portal!"
+          aria-label="Interdimensional portal"
+          className="absolute inset-0 z-20 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500"
+        />
+      )}
       {/* Outer green energy glow */}
       <motion.div
         animate={{

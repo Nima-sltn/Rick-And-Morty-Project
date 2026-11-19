@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Modal } from "./Modal";
 import { useAppStore } from "../stores/useAppStore";
 import { useTheme } from "../providers/ThemeProvider";
 import { sound } from "../utils/sound.utils";
@@ -147,71 +147,59 @@ export const CommandPalette: React.FC = () => {
   };
 
   return (
-    <AnimatePresence>
-      {isCommandPaletteOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/60 backdrop-blur-sm"
-          onClick={() => setCommandPaletteOpen(false)}>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -10 }}
-            transition={{ duration: 0.15 }}
-            className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Command palette">
-            <div className="flex items-center px-4 border-b border-gray-200 dark:border-gray-700">
-              <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 mr-3" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setSelectedIndex(0);
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder="Type a command or search actions..."
-                autoFocus
-                className="w-full py-4 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none text-sm"
-              />
-              <kbd className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded">
-                ESC
-              </kbd>
-            </div>
-
-            <div className="max-h-80 overflow-y-auto p-2">
-              {filteredActions.length === 0 ? (
-                <div className="p-6 text-center text-sm text-gray-400">
-                  No commands matching &quot;{query}&quot;
-                </div>
-              ) : (
-                filteredActions.map((action, idx) => {
-                  const Icon = action.icon;
-                  const isSelected = idx === selectedIndex;
-                  return (
-                    <button
-                      key={action.id}
-                      onClick={() => handleSelect(action.perform)}
-                      onMouseEnter={() => setSelectedIndex(idx)}
-                      className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors ${
-                        isSelected
-                          ? "bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium"
-                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                      }`}
-                      role="option"
-                      aria-selected={isSelected}>
-                      <Icon className="h-5 w-5 flex-shrink-0" />
-                      <span>{action.label}</span>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
+    <Modal
+      open={isCommandPaletteOpen}
+      onClose={() => setCommandPaletteOpen(false)}
+      ariaLabel="Command palette"
+      className="self-start mt-16">
+      <div className="-m-6">
+        <div className="flex items-center px-4 border-b border-gray-200 dark:border-gray-700">
+          <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 mr-3" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Type a command or search actions..."
+            aria-label="Search commands"
+            className="w-full py-4 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none text-sm"
+          />
+          <kbd className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded">
+            ESC
+          </kbd>
         </div>
-      )}
-    </AnimatePresence>
+
+        <div className="max-h-80 overflow-y-auto p-2">
+          {filteredActions.length === 0 ? (
+            <div className="p-6 text-center text-sm text-gray-400">
+              No commands matching &quot;{query}&quot;
+            </div>
+          ) : (
+            filteredActions.map((action, idx) => {
+              const Icon = action.icon;
+              const isSelected = idx === selectedIndex;
+              return (
+                <button
+                  key={action.id}
+                  onClick={() => handleSelect(action.perform)}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left text-sm transition-colors ${
+                    isSelected
+                      ? "bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 font-medium"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  }`}
+                  aria-current={isSelected ? "true" : undefined}>
+                  <Icon className="h-5 w-5 flex-shrink-0" />
+                  <span>{action.label}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </Modal>
   );
 };

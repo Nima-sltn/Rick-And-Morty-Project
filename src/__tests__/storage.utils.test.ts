@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { storage } from "../shared/utils/storage.utils";
 
 describe("storage utility", () => {
@@ -16,6 +16,17 @@ describe("storage utility", () => {
 
   it("returns default value when key does not exist", () => {
     expect(storage.get("nonexistent", "fallback")).toBe("fallback");
+  });
+
+  it.each([false, 0, "", null])("preserves the fallback %j for missing or corrupt data", (fallback) => {
+    expect(storage.get("missing", fallback)).toBe(fallback);
+    localStorage.setItem("corrupt", "invalid JSON");
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(storage.get("corrupt", fallback)).toBe(fallback);
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it("removes keys correctly", () => {

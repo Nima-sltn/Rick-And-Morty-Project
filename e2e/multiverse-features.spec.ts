@@ -9,7 +9,7 @@ test.describe("Multiverse & Innovation Features", () => {
   test("should open and close command palette with shortcut", async ({ page }) => {
     // Press Control+K or Meta+K
     await page.keyboard.press("Control+k");
-    const commandPalette = page.locator('[role="dialog"][aria-label="Command palette"]');
+    const commandPalette = page.getByRole("dialog", { name: "Command palette" });
     await expect(commandPalette).toBeVisible();
 
     // Press Escape to dismiss

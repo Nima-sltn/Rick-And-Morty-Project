@@ -219,54 +219,58 @@ export const CharacterDetail: React.FC<CharacterDetailProps> = ({
 
           <div className="space-y-4">
             {/* Origin Location with click modal */}
-            <div
+            <button
+              type="button"
+              disabled={!character.origin.url}
               onClick={handleOpenOriginLocation}
-              className={`p-3 rounded-xl border border-gray-100 dark:border-gray-700 transition-colors ${
+              className={`block w-full text-left p-3 rounded-xl border border-gray-100 dark:border-gray-700 transition-colors ${
                 character.origin.url
                   ? "cursor-pointer hover:bg-primary-50/50 dark:hover:bg-primary-900/10"
                   : ""
               }`}>
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
+              <span className="flex items-center justify-between mb-1">
+                <span className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
                   <MapPinIcon className="h-4 w-4" />
                   <span>Origin</span>
-                </div>
+                </span>
                 {character.origin.url && (
                   <span className="text-[11px] text-primary-600 dark:text-primary-400 font-medium flex items-center gap-1">
                     <SparklesIcon className="h-3 w-3" />
                     <span>View Dimension</span>
                   </span>
                 )}
-              </div>
-              <p className="text-sm font-medium text-gray-900 dark:text-white break-words">
+              </span>
+              <span className="block text-sm font-medium text-gray-900 dark:text-white break-words">
                 {character.origin.name}
-              </p>
-            </div>
+              </span>
+            </button>
 
             {/* Current Location with click modal */}
-            <div
+            <button
+              type="button"
+              disabled={!character.location.url}
               onClick={handleOpenCurrentLocation}
-              className={`p-3 rounded-xl border border-gray-100 dark:border-gray-700 transition-colors ${
+              className={`block w-full text-left p-3 rounded-xl border border-gray-100 dark:border-gray-700 transition-colors ${
                 character.location.url
                   ? "cursor-pointer hover:bg-primary-50/50 dark:hover:bg-primary-900/10"
                   : ""
               }`}>
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
+              <span className="flex items-center justify-between mb-1">
+                <span className="flex items-center space-x-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">
                   <MapPinIcon className="h-4 w-4" />
                   <span>Last Known Location</span>
-                </div>
+                </span>
                 {character.location.url && (
                   <span className="text-[11px] text-primary-600 dark:text-primary-400 font-medium flex items-center gap-1">
                     <SparklesIcon className="h-3 w-3" />
                     <span>View Dimension</span>
                   </span>
                 )}
-              </div>
-              <p className="text-sm font-medium text-gray-900 dark:text-white break-words">
+              </span>
+              <span className="block text-sm font-medium text-gray-900 dark:text-white break-words">
                 {character.location.name}
-              </p>
-            </div>
+              </span>
+            </button>
 
             {/* First Seen Date */}
             <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/30">

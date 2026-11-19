@@ -45,8 +45,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     onSelect?.(character.id);
   };
 
-  const handleToggleFavorite = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleToggleFavorite = () => {
     if (!isFavorite) {
       sound.playChimeSound();
     } else {
@@ -55,8 +54,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
     onToggleFavorite?.(character);
   };
 
-  const handleCompare = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleCompare = () => {
     sound.playBlipSound();
     if (!compareCharacterIds[0]) {
       setCompareSlot(0, character.id);
@@ -79,22 +77,18 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       exit={{ opacity: 0, y: -20 }}
       whileHover={{ y: -4 }}
       data-testid="character-card"
-      tabIndex={0}
-      role="button"
-      aria-label={`Character card for ${character.name}`}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleSelect();
-        }
-      }}
       className={`
         relative bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl 
-        transition-all duration-300 overflow-hidden cursor-pointer group focus:outline-none focus:ring-2 focus:ring-primary-500
+        transition-all duration-300 overflow-hidden cursor-pointer group focus-within:ring-2 focus-within:ring-primary-500
         ${isSelected ? "ring-2 ring-primary-500" : ""}
         ${className}
-      `}
-      onClick={handleSelect}>
+      `}>
+      <button
+        type="button"
+        aria-label={`Character card for ${character.name}`}
+        onClick={handleSelect}
+        className="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 focus-visible:-outline-offset-2"
+      />
       {/* Image Container */}
       <div className="relative overflow-hidden">
         <img
@@ -115,7 +109,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
         </div>
 
         {/* Action icons cluster */}
-        <div className="absolute top-3 right-3 flex items-center space-x-1.5">
+        <div className="absolute top-3 right-3 z-20 flex items-center space-x-1.5">
           {/* Compare Button */}
           <motion.button
             whileHover={{ scale: 1.1 }}
@@ -159,7 +153,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
                 ? `Hide details for ${character.name}`
                 : `Show details for ${character.name}`
             }
-            className="absolute bottom-3 right-3 p-2 bg-primary-600 text-white rounded-full shadow-md hover:bg-primary-700 transition-colors">
+            className="absolute bottom-3 right-3 z-20 p-2 bg-primary-600 text-white rounded-full shadow-md hover:bg-primary-700 transition-colors">
             {isSelected ? (
               <EyeSlashIcon className="h-4 w-4" />
             ) : (
